@@ -14,6 +14,8 @@ Uma cervejaria fictícia tem 4 tanques de fermentação e 2 linhas de envase. Um
 
 [Slides da apresentação](docs/apresentacao-grafana.pdf): o que é o Grafana, por que e por quem foi criado, quem usa e como ele funciona por dentro, do SQL ao gráfico. O resumo técnico está em [O Grafana por dentro](#o-grafana-por-dentro).
 
+[Manual técnico](docs/manual-tecnico/Introducao_ao_Grafana_Manual_Tecnico.pdf): instalação no Linux, macOS, Windows e Docker, primeiros passos na interface e o passo a passo completo deste projeto, de banco e provisionamento a alertas e testes. O PDF é gerado a partir de [`manual.html`](docs/manual-tecnico/manual.html).
+
 ## Arquitetura
 
 ```text

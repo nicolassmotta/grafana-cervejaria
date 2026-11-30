@@ -1,0 +1,1108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Introdução ao Grafana: Manual Técnico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dockerfile.min.js"></script>
+<style>
+:root{
+  --ink:#1b1d22; --muted:#5b6170; --line:#e4e6eb; --soft:#f6f7f9;
+  --or:#f46800; --or2:#fbca0a; --dark:#111217; --code:#181b1f;
+}
+@page{
+  size:A4; margin:22mm 18mm 20mm 18mm;
+  @top-left{content:"INTRODUÇÃO AO GRAFANA  ·  MANUAL TÉCNICO"; font:600 7.5pt Inter,sans-serif; letter-spacing:.06em; color:#7a8090; border-bottom:.6pt solid #e4e6eb; vertical-align:bottom; padding-bottom:3mm}
+  @top-right{content:"Versão 1.0 · 01/12/2026"; font:600 7.5pt Inter,sans-serif; color:var(--or); border-bottom:.6pt solid #e4e6eb; vertical-align:bottom; padding-bottom:3mm}
+  @bottom-left{content:"Nicolas Cardoso Motta · Tópicos em Programação 3 (CC05Z) · UTFPR"; font:500 7.5pt Inter,sans-serif; color:#7a8090; border-top:.6pt solid #e4e6eb; vertical-align:top; padding-top:3mm}
+  @bottom-right{content:"Página " counter(page) " de " counter(pages); font:600 7.5pt Inter,sans-serif; color:#7a8090; border-top:.6pt solid #e4e6eb; vertical-align:top; padding-top:3mm}
+}
+@page cover{margin:0; @top-left{content:none; border:0} @top-right{content:none; border:0} @bottom-left{content:none; border:0} @bottom-right{content:none; border:0}}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+body{margin:0; font-family:Inter,"Noto Sans",sans-serif; font-size:9.6pt; line-height:1.55; color:var(--ink); background:#fff}
+p{margin:0 0 2.4mm; text-align:justify; hyphens:auto}
+code{font-variant-ligatures:none; font-feature-settings:"liga" 0,"calt" 0; font-family:"JetBrains Mono",monospace; font-size:.88em; background:#f1f2f5; padding:.05em .3em; border-radius:3px; color:#b34700}
+a{color:var(--or); text-decoration:none}
+h2{font-size:13pt; margin:6mm 0 2mm; break-after:avoid}
+h2+p{break-before:avoid}
+.cap+pre{break-before:avoid}
+h3{font-size:10.5pt; margin:4mm 0 1.5mm; break-after:avoid}
+ul{margin:0 0 3mm; padding-left:5mm}
+li{margin:.6mm 0}
+
+/* capa */
+.cover{page:cover; width:210mm; height:297mm; background:var(--dark); color:#fff; position:relative; overflow:hidden;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:9mm 9mm}
+.cover .glow{position:absolute; right:-40mm; top:-30mm; width:150mm; height:150mm; border-radius:50%;
+  background:radial-gradient(circle,rgba(244,104,0,.35),rgba(244,104,0,0) 65%)}
+.cover .pill{position:absolute; left:16mm; top:16mm; background:var(--or); color:#fff; font:700 7pt Inter; letter-spacing:.08em; padding:1.6mm 4mm; border-radius:10mm}
+.cover .logo{position:absolute; left:16mm; top:46mm; width:42mm}
+.cover .rail{position:absolute; right:22mm; top:18mm; width:30mm; height:105mm; border-radius:15mm; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08)}
+.cover .rail i{position:absolute; left:4mm; top:4mm; width:22mm; height:22mm; border-radius:50%; border:5.5mm solid var(--or)}
+.cover h1{position:absolute; left:16mm; top:118mm; margin:0; font-size:40pt; line-height:1.04; font-weight:800; letter-spacing:-.02em}
+.cover h1 span{color:#ff8a1f}
+.cover .sub{position:absolute; left:16mm; top:163mm; font-size:12pt; color:#c9ccd4; width:110mm; line-height:1.45}
+.cover .tags{position:absolute; left:16mm; top:190mm; display:flex; gap:2mm}
+.cover .tags span{font:600 7pt Inter; color:#d7d9df; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.1); padding:1.2mm 3mm; border-radius:6mm}
+.cover .who{position:absolute; left:16mm; top:208mm; font-size:9pt; color:#aeb2bd; line-height:1.75}
+.cover .who span{display:inline-block; width:24mm; color:#7d828f; font-weight:600; text-transform:uppercase; font-size:7pt; letter-spacing:.06em}
+.cover .who b{color:#fff}
+.cover .foot{position:absolute; left:16mm; right:16mm; bottom:16mm; border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.03); border-radius:3mm; padding:5mm 6mm; display:flex; justify-content:space-between; font:600 8pt Inter}
+.cover .foot span:last-child{color:var(--or)}
+
+/* abertura de seção */
+.sec{break-before:page}
+.kicker{font:700 8pt Inter; letter-spacing:.08em; color:var(--or); text-transform:uppercase; margin:2mm 0 2mm}
+h1.t{font-size:21pt; line-height:1.18; margin:0 0 2mm; font-weight:800; letter-spacing:-.01em}
+.lead{font-size:10.5pt; color:var(--muted); margin:0 0 3mm}
+.bar{width:26mm; height:1.2mm; border-radius:1mm; background:linear-gradient(90deg,var(--or2),var(--or)); margin:0 0 6mm}
+
+/* sumário */
+.toc{list-style:none; padding:0; margin:6mm 0}
+.toc li{display:flex; gap:4mm; font-weight:700; font-size:10.5pt; padding:2.4mm 0; border-bottom:1px solid var(--line)}
+.toc li b{color:var(--or); width:8mm}
+.toc li small{display:block; font-weight:400; color:var(--muted); font-size:8.5pt}
+
+/* callouts */
+.note{background:var(--dark); color:#e8e9ed; border-left:1.2mm solid var(--or); border-radius:1.5mm; padding:3.5mm 5mm; margin:4mm 0; break-inside:avoid}
+.note b.h{display:block; color:#fff; margin-bottom:1mm}
+.note p{margin:0; color:#d2d5dc}
+.note code{background:rgba(255,255,255,.1); color:#ffb37a}
+.tip{background:#fff6ee; border:1px solid #ffd9b8; border-left:1.2mm solid var(--or); border-radius:1.5mm; padding:3.5mm 5mm; margin:4mm 0; break-inside:avoid}
+.tip b.h{display:block; margin-bottom:1mm}
+.tip p{margin:0}
+ul.check{list-style:none; padding-left:0}
+ul.check li{padding-left:6mm; position:relative}
+ul.check li:before{content:""; position:absolute; left:0; top:1.6mm; width:2.6mm; height:2.6mm; border-radius:1mm; background:linear-gradient(135deg,var(--or2),var(--or))}
+
+/* código */
+.cap{font:600 8pt Inter; color:var(--muted); margin:3.5mm 0 1.2mm; break-after:avoid}
+pre{break-inside:avoid; margin:0 0 3.5mm; background:var(--code); border-radius:1.5mm; padding:3.5mm 4.5mm; overflow:hidden; white-space:pre-wrap; word-break:break-word}
+pre code{background:none; padding:0; color:#e6edf3; font-size:7.6pt; line-height:1.5}
+pre code.hljs{padding:0; background:none}
+pre.out{background:#0d0f12; border:1px solid #2a2e36}
+pre.out code{color:#9fe0a8}
+
+/* tabelas */
+table{width:100%; border-collapse:collapse; margin:2mm 0 4mm; font-size:8.4pt; break-inside:avoid}
+th{background:var(--dark); color:#fff; text-align:left; padding:2mm 2.5mm; font-weight:600}
+td{padding:2mm 2.5mm; border-bottom:1px solid var(--line); vertical-align:top}
+tr:nth-child(even) td{background:var(--soft)}
+tr{break-inside:avoid}
+td code{font-size:.85em}
+
+/* figuras */
+figure{margin:4mm 0 5mm; break-inside:avoid}
+figure .box{background:var(--soft); border:1px solid var(--line); border-radius:2mm; padding:4mm}
+figure img{width:100%; display:block; border-radius:1.5mm; border:1px solid #2a2e36}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:7.8pt; font-style:italic; color:var(--muted); text-align:center; margin-top:2mm}
+.two{display:grid; grid-template-columns:1fr 1fr; gap:4mm}
+.keep{break-inside:avoid}
+table.ficha td:first-child{width:30%; font-weight:600; color:var(--muted)}
+table.ficha tr:nth-child(even) td{background:none}
+.refs p{text-align:left; padding-left:6mm; text-indent:-6mm; font-size:8.6pt; margin-bottom:2mm}
+</style>
+</head>
+<body>
+
+<!-- ============ CAPA ============ -->
+<section class="cover">
+  <div class="glow"></div>
+  <div class="pill">MANUAL TÉCNICO</div>
+  <div class="rail"><i></i></div>
+  <img class="logo" src="img/grafana_icon.svg" alt="Logotipo do Grafana">
+  <h1>Introdução<br>ao <span>Grafana</span></h1>
+  <div class="sub">Manual técnico de instalação e guia de uso, com um projeto completo de monitoramento em tempo real.</div>
+  <div class="tags"><span>Dashboards</span><span>PostgreSQL</span><span>Alertas</span><span>Provisionamento</span><span>Docker</span></div>
+  <div class="who">
+    <span>Autor</span><b>Nicolas Cardoso Motta</b><br>
+    <span>Disciplina</span>Tópicos em Programação 3 (CC05Z) · 2026/2<br>
+    <span>Professor</span>Diego R. Antunes<br>
+    <span>Instituição</span>Universidade Tecnológica Federal do Paraná
+  </div>
+  <div class="foot"><span>Versão 1.0 · Entregue em 01/12/2026</span><span>Grafana 13.2.2</span></div>
+</section>
+
+<!-- ============ FICHA ============ -->
+<section class="sec">
+  <div class="kicker">Identificação</div>
+  <h1 class="t">Ficha do documento</h1>
+  <div class="bar"></div>
+  <table class="ficha">
+    <tr><td>Título</td><td>Introdução ao Grafana: manual técnico de instalação e guia de uso</td></tr>
+    <tr><td>Autor</td><td>Nicolas Cardoso Motta</td></tr>
+    <tr><td>Disciplina</td><td>Tópicos em Programação 3 (CC05Z), semestre 2026/2</td></tr>
+    <tr><td>Professor</td><td>Diego R. Antunes</td></tr>
+    <tr><td>Instituição</td><td>Universidade Tecnológica Federal do Paraná (UTFPR)</td></tr>
+    <tr><td>Atividade</td><td>Entrega do manual técnico (seminário sobre Grafana)</td></tr>
+    <tr><td>Versão</td><td>1.0</td></tr>
+    <tr><td>Data de entrega</td><td>01/12/2026</td></tr>
+    <tr><td>Software de referência</td><td>Grafana 13.2.2 · PostgreSQL 18.6 · Python 3.13 · Docker Compose</td></tr>
+    <tr><td>Projeto de exemplo</td><td>github.com/nicolassmotta/grafana-cervejaria</td></tr>
+  </table>
+
+  <h2>Histórico de versões</h2>
+  <table>
+    <tr><th style="width:16%">Data</th><th style="width:10%">Versão</th><th>Descrição</th><th style="width:26%">Autor</th></tr>
+    <tr><td>01/12/2026</td><td>1.0</td><td>Versão inicial entregue para avaliação. Comandos, saídas e capturas de tela validados no Grafana 13.2.2 em 30/11/2026.</td><td>Nicolas Cardoso Motta</td></tr>
+  </table>
+</section>
+
+<!-- ============ SOBRE ============ -->
+<section class="sec">
+  <div class="kicker">Sobre este manual</div>
+  <h1 class="t">Do dado bruto ao alerta, passo a passo</h1>
+  <div class="bar"></div>
+  <p>O Grafana é uma plataforma open source de visualização e observabilidade. Ele não armazena métricas: conecta-se às fontes onde os dados já estão (bancos SQL, Prometheus, Loki, serviços de nuvem) e os transforma em painéis interativos, consultas exploratórias e alertas. Essa separação entre a tela e o armazenamento explica boa parte do seu sucesso e é o fio condutor deste manual.</p>
+  <p>O conteúdo está organizado em três partes. Primeiro, o manual apresenta o que é o Grafana, de onde ele veio e como funciona por dentro. Depois, percorre a instalação em Linux, macOS, Windows e Docker, e os primeiros passos na interface. Por fim, constrói um projeto completo, a <b>Cervejaria Byte</b>: sensores simulados em Python gravam leituras num PostgreSQL, o Grafana exibe tudo em tempo real e dispara um alerta quando um tanque esquenta demais, notificando um serviço externo por webhook.</p>
+  <p>Todos os comandos, saídas e capturas de tela do projeto foram executados no Grafana 13.2.2 em 30 de novembro de 2026. O código completo está publicado em <a href="https://github.com/nicolassmotta/grafana-cervejaria">github.com/nicolassmotta/grafana-cervejaria</a>. Como o Grafana evolui rapidamente, nomes de menus e opções devem ser conferidos na documentação oficial antes de uso em produção.</p>
+
+  <div class="note"><b class="h">Escopo didático</b>
+    <p>A cervejaria, os tanques e os números são fictícios. O projeto foi mantido pequeno de propósito: quatro containers, um banco e nenhum framework, para que fique visível o caminho completo de um dado, do <code>INSERT</code> no banco até a mensagem de alerta.</p>
+  </div>
+
+  <h2>O que você vai construir</h2>
+  <ul class="check">
+    <li>Um ambiente com Grafana, PostgreSQL e dois serviços Python orquestrados por Docker Compose.</li>
+    <li>Uma fonte de dados PostgreSQL acessada por um usuário somente leitura.</li>
+    <li>Um dashboard com 10 painéis, variável de filtro, anotações, thresholds e value mappings.</li>
+    <li>Uma regra de alerta multidimensional com estado pendente, política de notificação e webhook.</li>
+    <li>Toda a configuração como código (provisionamento), validada por um teste de ponta a ponta no GitHub Actions.</li>
+  </ul>
+</section>
+
+<!-- ============ SUMÁRIO ============ -->
+<section class="sec">
+  <div class="kicker">Sumário</div>
+  <h1 class="t">Conteúdo</h1>
+  <ul class="toc">
+    <li><b>01</b><div>Grafana: visão geral e arquitetura<small>Origem, observabilidade, componentes internos e comparação com alternativas</small></div></li>
+    <li><b>02</b><div>Instalação no Linux, macOS, Windows e Docker<small>Requisitos, pacotes oficiais, primeiro acesso e configuração</small></div></li>
+    <li><b>03</b><div>Primeiros passos na interface<small>Fontes de dados, painéis, consultas, macros, variáveis e visualizações</small></div></li>
+    <li><b>04</b><div>Projeto prático: Cervejaria Byte<small>Banco, simulador, provisionamento e o dashboard em JSON</small></div></li>
+    <li><b>05</b><div>Alertas e notificações<small>Regras, estados, políticas, contact points e webhook</small></div></li>
+    <li><b>06</b><div>Testes: roteiro manual, API e ponta a ponta<small>Simulando uma falha, inspecionando consultas e CI</small></div></li>
+    <li><b>07</b><div>Boas práticas e próximos passos<small>Segurança, produção, dashboards como código e ecossistema</small></div></li>
+    <li><b>08</b><div>Referências</div></li>
+  </ul>
+</section>
+
+<!-- ============ CAP 01 ============ -->
+<section class="sec">
+  <div class="kicker">Capítulo 01</div>
+  <h1 class="t">Grafana: visão geral e arquitetura</h1>
+  <div class="lead">De um fork do Kibana a um padrão de mercado em observabilidade.</div>
+  <div class="bar"></div>
+
+  <h2>1.1 O que é o Grafana?</h2>
+  <p>Grafana é uma aplicação web open source para consultar, visualizar, alertar e explorar dados, especialmente séries temporais. Um usuário monta <b>dashboards</b> compostos por <b>painéis</b>; cada painel executa uma ou mais consultas numa <b>fonte de dados</b> e desenha o resultado como gráfico de linhas, número, medidor, tabela, mapa ou outra visualização.</p>
+  <p>A característica central é que o Grafana não guarda as métricas que exibe. Ele funciona como o painel de um carro: os sensores medem, o painel mostra e acende uma luz quando algo sai do normal. Por isso o mesmo dashboard pode combinar dados de um PostgreSQL, de um Prometheus e de um serviço de nuvem sem copiar nada entre eles.</p>
+
+  <h2>1.2 Origem e quem mantém o projeto</h2>
+  <p>Em dezembro de 2013, Torkel Ödegaard tinha as métricas do seu time no Graphite, mas montar dashboards e escrever consultas na interface dele era difícil. O Kibana 3 fazia dashboards bons, só que para o Elasticsearch. Torkel fez um fork do Kibana 3 e trocou a camada de consulta por um editor de queries do Graphite. A versão 1.0 do Grafana foi publicada em 19 de janeiro de 2014. No mesmo ano, Torkel se juntou a Raj Dutt e Anthony Woods na raintank, empresa que depois virou a Grafana Labs.</p>
+  <table>
+    <tr><th style="width:16%">Ano</th><th style="width:14%">Versão</th><th>O que mudou</th></tr>
+    <tr><td>2014</td><td>1.0</td><td>Aplicação que rodava inteira no navegador, lendo o Graphite</td></tr>
+    <tr><td>2015</td><td>2.0</td><td>Servidor em Go, usuários e banco de dados próprio</td></tr>
+    <tr><td>2016</td><td>4.0</td><td>Primeira versão dos alertas</td></tr>
+    <tr><td>2020</td><td>7.0</td><td>Data frames e transformações</td></tr>
+    <tr><td>2021</td><td>8.0</td><td>Alertas unificados, painel Time series com uPlot, licença AGPL-3.0</td></tr>
+    <tr><td>2025-26</td><td>12 e 13</td><td>Observabilidade como código: Git Sync e novo schema de dashboards</td></tr>
+  </table>
+  <p>O projeto é mantido pela Grafana Labs sob o modelo <i>open core</i>: o Grafana é gratuito e de código aberto (AGPL-3.0 desde 2021), e a empresa vende o serviço gerenciado Grafana Cloud, a edição Enterprise e suporte. O repositório <code>grafana/grafana</code> no GitHub tem mais de 78 mil estrelas (novembro de 2026).</p>
+
+  <h2>1.3 Observabilidade: métricas, logs e traces</h2>
+  <p>O Grafana é usado por times de DevOps, SRE, dados e IoT para responder a uma pergunta: o que está acontecendo agora? Na prática de observabilidade, essa resposta vem de três tipos de sinal, e o Grafana é a interface que os reúne.</p>
+  <table>
+    <tr><th style="width:15%">Sinal</th><th>O que é</th><th style="width:30%">Fontes comuns</th></tr>
+    <tr><td><b>Métricas</b></td><td>Números ao longo do tempo: uso de CPU, vendas por minuto, temperatura de um tanque.</td><td>Prometheus, Mimir, InfluxDB, SQL</td></tr>
+    <tr><td><b>Logs</b></td><td>Registros em texto de cada evento produzido por um sistema.</td><td>Loki, Elasticsearch</td></tr>
+    <tr><td><b>Traces</b></td><td>O caminho de uma requisição passando por vários serviços.</td><td>Tempo, Jaeger</td></tr>
+  </table>
+
+  <h2>1.4 Arquitetura interna</h2>
+  <p>O Grafana é composto por três peças. O <b>front-end</b>, escrito em TypeScript e React, roda no navegador: monta a tela e desenha os painéis, mas nunca fala diretamente com a fonte de dados. O <b>grafana-server</b>, escrito em Go, expõe a API HTTP, cuida de login e permissões, executa as consultas, roda o motor de alertas e lê o provisionamento. Os <b>plugins de fonte de dados</b> sabem falar o protocolo de cada fonte: os nativos, como o PostgreSQL, rodam dentro do servidor; os externos rodam em processo separado e conversam com ele por gRPC.</p>
+
+  <figure>
+    <div class="box">
+    <svg viewBox="0 0 760 300" font-family="Inter" font-size="12">
+      <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#f46800"/></marker></defs>
+      <text x="20" y="22" font-size="15" font-weight="700" fill="#1b1d22">Componentes do Grafana</text>
+      <text x="20" y="40" font-size="11" fill="#5b6170">O navegador só conversa com o servidor; quem acessa as fontes é o servidor.</text>
+      <rect x="20" y="70" width="190" height="130" rx="10" fill="#fff" stroke="#d9dce2"/><rect x="20" y="70" width="4" height="130" fill="#f46800"/>
+      <text x="38" y="96" font-weight="700">Navegador</text><text x="38" y="113" font-size="10.5" fill="#5b6170">TypeScript · React</text>
+      <text x="38" y="138" font-size="10.5">Monta a tela e os painéis</text><text x="38" y="156" font-size="10.5">Desenha gráficos (uPlot)</text><text x="38" y="174" font-size="10.5">Envia JSON para a API</text>
+      <rect x="285" y="70" width="190" height="130" rx="10" fill="#111217"/>
+      <text x="303" y="96" font-weight="700" fill="#fff">grafana-server</text><text x="303" y="113" font-size="10.5" fill="#f9a35c">Go</text>
+      <text x="303" y="138" font-size="10.5" fill="#d2d5dc">API, login e permissões</text><text x="303" y="156" font-size="10.5" fill="#d2d5dc">Executa as consultas</text><text x="303" y="174" font-size="10.5" fill="#d2d5dc">Motor de alertas</text><text x="303" y="192" font-size="10.5" fill="#d2d5dc">Lê o provisionamento</text>
+      <rect x="550" y="70" width="190" height="130" rx="10" fill="#fff" stroke="#d9dce2"/><rect x="550" y="70" width="4" height="130" fill="#f46800"/>
+      <text x="568" y="96" font-weight="700">Plugins de fonte</text><text x="568" y="113" font-size="10.5" fill="#5b6170">SDK em Go · gRPC</text>
+      <text x="568" y="138" font-size="10.5">PostgreSQL, MySQL</text><text x="568" y="156" font-size="10.5">Prometheus, Loki, Tempo</text><text x="568" y="174" font-size="10.5">CloudWatch, Azure...</text>
+      <line x1="212" y1="125" x2="282" y2="125" stroke="#f46800" stroke-width="2" marker-end="url(#a)"/><text x="225" y="117" font-size="10" fill="#5b6170">HTTP/JSON</text>
+      <line x1="477" y1="125" x2="547" y2="125" stroke="#f46800" stroke-width="2" marker-end="url(#a)"/><text x="496" y="117" font-size="10" fill="#5b6170">query</text>
+      <rect x="285" y="232" width="190" height="50" rx="10" fill="#fff6ee" stroke="#ffd9b8"/>
+      <text x="300" y="253" font-size="11" font-weight="700">Banco interno</text><text x="300" y="270" font-size="10" fill="#5b6170">usuários, dashboards, alertas</text>
+      <line x1="380" y1="202" x2="380" y2="229" stroke="#f46800" stroke-width="2" marker-end="url(#a)"/>
+      <rect x="550" y="232" width="190" height="50" rx="10" fill="#fff" stroke="#d9dce2" stroke-dasharray="4 3"/>
+      <text x="565" y="253" font-size="11" font-weight="700">Fontes de dados</text><text x="565" y="270" font-size="10" fill="#5b6170">onde as métricas moram</text>
+      <line x1="645" y1="202" x2="645" y2="229" stroke="#f46800" stroke-width="2" marker-end="url(#a)"/>
+    </svg>
+    </div>
+    <figcaption>Figura 1. Navegador, servidor e plugins. Elaboração própria com base na documentação oficial.</figcaption>
+  </figure>
+  <p>O servidor também tem um <b>banco interno</b>, SQLite por padrão e MySQL ou PostgreSQL em produção, onde ficam usuários, pastas, permissões, dashboards em JSON e o estado dos alertas. As métricas nunca entram nele. Uma consequência prática: a senha da fonte de dados fica no servidor, e o banco de dados monitorado não precisa estar exposto para a máquina de quem abre o dashboard.</p>
+
+  <h2>1.5 Cinco passos a cada atualização de um painel</h2>
+  <figure>
+    <div class="box">
+    <svg viewBox="0 0 760 150" font-family="Inter" font-size="11">
+      <defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#f46800"/></marker></defs>
+      <g>
+        <rect x="10" y="20" width="132" height="110" rx="9" fill="#fff" stroke="#d9dce2"/><circle cx="32" cy="42" r="12" fill="#f46800"/><text x="28" y="46" fill="#fff" font-weight="700">1</text>
+        <text x="22" y="74" font-weight="700">Monta a query</text><text x="22" y="92" font-size="10" fill="#5b6170">Troca variáveis pelo</text><text x="22" y="106" font-size="10" fill="#5b6170">valor escolhido</text><text x="22" y="122" font-size="9.5" fill="#f46800">navegador</text>
+        <rect x="162" y="20" width="132" height="110" rx="9" fill="#111217"/><circle cx="184" cy="42" r="12" fill="#f46800"/><text x="180" y="46" fill="#fff" font-weight="700">2</text>
+        <text x="174" y="74" font-weight="700" fill="#fff">Executa</text><text x="174" y="92" font-size="10" fill="#c9ccd4">Expande as macros e</text><text x="174" y="106" font-size="10" fill="#c9ccd4">consulta a fonte</text><text x="174" y="122" font-size="9.5" fill="#f9a35c">servidor</text>
+        <rect x="314" y="20" width="132" height="110" rx="9" fill="#111217"/><circle cx="336" cy="42" r="12" fill="#f46800"/><text x="332" y="46" fill="#fff" font-weight="700">3</text>
+        <text x="326" y="74" font-weight="700" fill="#fff">Data frame</text><text x="326" y="92" font-size="10" fill="#c9ccd4">Resultado vira tabela</text><text x="326" y="106" font-size="10" fill="#c9ccd4">colunar tipada</text><text x="326" y="122" font-size="9.5" fill="#f9a35c">servidor</text>
+        <rect x="466" y="20" width="132" height="110" rx="9" fill="#fff" stroke="#d9dce2"/><circle cx="488" cy="42" r="12" fill="#f46800"/><text x="484" y="46" fill="#fff" font-weight="700">4</text>
+        <text x="478" y="74" font-weight="700">Processa</text><text x="478" y="92" font-size="10" fill="#5b6170">Reduz, aplica unidade,</text><text x="478" y="106" font-size="10" fill="#5b6170">cores e mapeamentos</text><text x="478" y="122" font-size="9.5" fill="#f46800">navegador</text>
+        <rect x="618" y="20" width="132" height="110" rx="9" fill="#fff" stroke="#d9dce2"/><circle cx="640" cy="42" r="12" fill="#f46800"/><text x="636" y="46" fill="#fff" font-weight="700">5</text>
+        <text x="630" y="74" font-weight="700">Desenha</text><text x="630" y="92" font-size="10" fill="#5b6170">Linha, número, medidor</text><text x="630" y="106" font-size="10" fill="#5b6170">ou tabela, em canvas</text><text x="630" y="122" font-size="9.5" fill="#f46800">navegador</text>
+      </g>
+    </svg>
+    </div>
+    <figcaption>Figura 2. O caminho de um painel, da consulta ao desenho na tela.</figcaption>
+  </figure>
+  <p>O passo 3 é o que torna o Grafana agnóstico de fonte. Todo plugin, seja SQL, Prometheus ou Loki, devolve o mesmo formato interno, o <b>data frame</b>: uma tabela colunar em que cada campo tem nome, tipo e um vetor de valores. Por isso qualquer visualização consegue desenhar dados de qualquer fonte. No passo 5, o painel Time series usa a biblioteca uPlot, que pinta num elemento <code>&lt;canvas&gt;</code> em vez de SVG e aguenta milhares de pontos com atualização a cada poucos segundos.</p>
+
+  <h2>1.6 Grafana, Kibana e Metabase: diferenças práticas</h2>
+  <table>
+    <tr><th style="width:17%">Aspecto</th><th>Grafana</th><th>Kibana</th><th>Metabase</th></tr>
+    <tr><td>Foco</td><td>Observabilidade e séries temporais em tempo real</td><td>Exploração de logs e busca no Elasticsearch</td><td>BI e relatórios de negócio sobre bancos SQL</td></tr>
+    <tr><td>Fontes</td><td>Dezenas nativas e centenas por plugin</td><td>Elasticsearch</td><td>Bancos relacionais e data warehouses</td></tr>
+    <tr><td>Armazena dados?</td><td>Não, consulta a fonte</td><td>Os dados ficam no Elasticsearch</td><td>Não, consulta a fonte</td></tr>
+    <tr><td>Alertas</td><td>Motor próprio, multidimensional, com dezenas de canais</td><td>Via regras do Elastic Stack</td><td>Alertas simples por e-mail ou Slack</td></tr>
+    <tr><td>Configuração como código</td><td>Provisionamento em YAML/JSON, Git Sync, Terraform</td><td>Objetos salvos exportáveis</td><td>Limitada na edição aberta</td></tr>
+  </table>
+  <p>Não existe ferramenta universal. O Kibana é natural para quem já centraliza logs no Elasticsearch, e o Metabase é mais acessível para analistas de negócio. O Grafana se destaca quando os dados estão espalhados em várias fontes, quando a atualização precisa ser contínua e quando alertas fazem parte do problema, que é exatamente o cenário do projeto deste manual.</p>
+
+  <h2>1.7 Edições e formas de uso</h2>
+  <table>
+    <tr><th style="width:22%">Edição</th><th>Características</th><th style="width:18%">Custo</th></tr>
+    <tr><td><b>Grafana OSS</b></td><td>Código aberto, você hospeda. Roda em Linux, Windows, macOS, Docker e Kubernetes. Usada neste manual.</td><td>Gratuita</td></tr>
+    <tr><td><b>Grafana Enterprise</b></td><td>Mesmo binário com recursos extras desbloqueados por licença: relatórios, permissões finas, plugins exclusivos e suporte. A Grafana Labs recomenda instalá-la mesmo sem licença, pois funciona igual à OSS.</td><td>Paga (licença)</td></tr>
+    <tr><td><b>Grafana Cloud</b></td><td>Serviço gerenciado pela Grafana Labs, já integrado a Loki, Mimir e Tempo.</td><td>Plano gratuito e planos pagos</td></tr>
+  </table>
+</section>
+
+<!-- ============ CAP 02 ============ -->
+<section class="sec">
+  <div class="kicker">Capítulo 02</div>
+  <h1 class="t">Instalação no Linux, macOS, Windows e Docker</h1>
+  <div class="lead">Instalar é rápido; entender serviço, porta e arquivo de configuração evita problemas depois.</div>
+  <div class="bar"></div>
+
+  <figure>
+    <div class="box">
+    <svg viewBox="0 0 760 92" font-family="Inter" font-size="11">
+      <defs><marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#f46800"/></marker></defs>
+      <g font-weight="700">
+      <rect x="5" y="15" width="130" height="62" rx="9" fill="#fff" stroke="#d9dce2"/><text x="18" y="40">Instalar pacote</text><text x="18" y="58" font-weight="400" font-size="9.5" fill="#5b6170">apt, dnf, brew, MSI</text>
+      <rect x="160" y="15" width="130" height="62" rx="9" fill="#fff" stroke="#d9dce2"/><text x="173" y="40">Iniciar serviço</text><text x="173" y="58" font-weight="400" font-size="9.5" fill="#5b6170">systemd, brew services</text>
+      <rect x="315" y="15" width="130" height="62" rx="9" fill="#111217"/><text x="328" y="40" fill="#fff">localhost:3000</text><text x="328" y="58" font-weight="400" font-size="9.5" fill="#f9a35c">porta padrão</text>
+      <rect x="470" y="15" width="130" height="62" rx="9" fill="#fff" stroke="#d9dce2"/><text x="483" y="40">Login admin</text><text x="483" y="58" font-weight="400" font-size="9.5" fill="#5b6170">admin / admin</text>
+      <rect x="625" y="15" width="130" height="62" rx="9" fill="#fff6ee" stroke="#ffd9b8"/><text x="638" y="40">Trocar senha</text><text x="638" y="58" font-weight="400" font-size="9.5" fill="#5b6170">pedido no 1º login</text>
+      </g>
+      <g stroke="#f46800" stroke-width="2" marker-end="url(#c)"><line x1="137" y1="46" x2="157" y2="46"/><line x1="292" y1="46" x2="312" y2="46"/><line x1="447" y1="46" x2="467" y2="46"/><line x1="602" y1="46" x2="622" y2="46"/></g>
+    </svg>
+    </div>
+    <figcaption>Figura 3. Sequência de instalação e verificação, igual em todos os sistemas.</figcaption>
+  </figure>
+
+  <h2>2.1 Antes de instalar</h2>
+  <p>A documentação oficial suporta Debian/Ubuntu, RHEL/Fedora, SUSE/openSUSE, macOS e Windows, além de imagens Docker e Helm charts para Kubernetes. O mínimo recomendado é <b>512 MB de memória e 1 núcleo de CPU</b>; esse dimensionamento cobre só o processo do Grafana, não as fontes de dados. O servidor escuta na porta <b>3000</b>, que precisa estar livre. Para o banco interno, nada precisa ser instalado: o SQLite já vem embutido.</p>
+  <p>Os repositórios oficiais oferecem dois pacotes: <code>grafana</code> (OSS) e <code>grafana-enterprise</code>. Os exemplos abaixo usam a edição OSS; para a Enterprise, basta trocar o nome do pacote ou da imagem.</p>
+
+  <h2>2.2 Linux: Debian e Ubuntu</h2>
+  <p>A instalação recomendada usa o repositório APT da Grafana Labs, o que mantém o Grafana atualizado junto com o resto do sistema. Primeiro, importe a chave de assinatura e cadastre o repositório estável:</p>
+  <div class="cap">Repositório APT oficial</div>
+<pre><code class="language-bash">sudo apt-get install -y apt-transport-https wget gnupg
+sudo mkdir -p /etc/apt/keyrings
+sudo wget -O /etc/apt/keyrings/grafana.asc https://apt.grafana.com/gpg-full.key
+sudo chmod 644 /etc/apt/keyrings/grafana.asc
+echo "deb [signed-by=/etc/apt/keyrings/grafana.asc] https://apt.grafana.com stable main" \
+  | sudo tee -a /etc/apt/sources.list.d/grafana.list
+
+sudo apt-get update
+sudo apt-get install grafana</code></pre>
+  <p>O pacote cria o serviço <code>grafana-server</code> no systemd, mas não o inicia. Habilite-o para subir junto com a máquina e confira o estado:</p>
+  <div class="cap">Iniciando e verificando o serviço</div>
+<pre><code class="language-bash">sudo systemctl daemon-reload
+sudo systemctl enable --now grafana-server
+sudo systemctl status grafana-server
+
+# Logs do serviço, em tempo real
+sudo journalctl -u grafana-server -f</code></pre>
+
+  <h2>2.3 Linux: Fedora e RHEL</h2>
+  <p>Em distribuições baseadas em RPM, o processo é o mesmo com o repositório <code>rpm.grafana.com</code>. Importe a chave e crie o arquivo do repositório:</p>
+  <div class="cap">Chave e repositório RPM</div>
+<pre><code class="language-bash">wget -q -O gpg.key https://rpm.grafana.com/gpg.key
+sudo rpm --import gpg.key
+
+sudo tee /etc/yum.repos.d/grafana.repo &lt;&lt;'EOF'
+[grafana]
+name=grafana
+baseurl=https://rpm.grafana.com
+repo_gpgcheck=1
+enabled=1
+gpgcheck=1
+gpgkey=https://rpm.grafana.com/gpg.key
+sslverify=1
+EOF
+
+sudo dnf install grafana
+sudo systemctl enable --now grafana-server</code></pre>
+  <div class="tip"><b class="h">Firewall e SELinux</b>
+    <p>No Fedora e no RHEL, o <code>firewalld</code> bloqueia a porta 3000 para outras máquinas. Para liberar: <code>sudo firewall-cmd --add-port=3000/tcp --permanent</code> seguido de <code>sudo firewall-cmd --reload</code>. Ao usar Docker com bind mounts nesses sistemas, o SELinux exige o sufixo <code>:z</code> no volume, como no projeto do capítulo 4.</p>
+  </div>
+
+  <h2>2.4 macOS</h2>
+  <p>No macOS, o caminho mais direto é o Homebrew, que instala o binário certo para Apple Silicon ou Intel e registra o Grafana como serviço do usuário:</p>
+  <div class="cap">Instalação via Homebrew</div>
+<pre><code class="language-bash">brew update
+brew install grafana
+brew services start grafana
+
+# Configuração e dados ficam sob o prefixo do Homebrew
+#   $(brew --prefix)/etc/grafana/grafana.ini
+#   $(brew --prefix)/var/lib/grafana</code></pre>
+
+  <h2>2.5 Windows</h2>
+  <p>No Windows, a instalação é feita pela página de download do Grafana (<a href="https://grafana.com/grafana/download?platform=windows">grafana.com/grafana/download</a>). Escolha a versão, a edição e a plataforma Windows; há duas opções:</p>
+  <ul>
+    <li><b>Instalador (.msi):</b> clique em <i>Download the installer</i> e execute o assistente. O Grafana é instalado em <code>C:\Program Files\GrafanaLabs\grafana</code> e registrado como serviço do Windows.</li>
+    <li><b>Binário avulso (.zip):</b> desbloqueie o arquivo em <i>Propriedades</i>, extraia numa pasta e execute <code>grafana-server.exe</code>, que fica no diretório <code>bin</code>. Para rodá-lo como serviço, a documentação sugere a ferramenta NSSM.</li>
+  </ul>
+  <div class="cap">Verificando o serviço no PowerShell</div>
+<pre><code class="language-powershell">Get-Service Grafana
+Restart-Service Grafana
+
+# Teste rápido da API de saúde
+Invoke-RestMethod http://localhost:3000/api/health</code></pre>
+  <p>No Windows, as configurações próprias devem ir num arquivo <code>conf\custom.ini</code>, criado a partir de <code>conf\sample.ini</code>. O arquivo <code>defaults.ini</code> não deve ser editado, porque é sobrescrito nas atualizações.</p>
+
+  <h2>2.6 Docker</h2>
+  <p>Docker é a forma mais portável de rodar o Grafana e a usada no projeto deste manual. Sem um volume, o banco interno (usuários, dashboards, alertas) se perde quando o container é recriado, então crie um volume nomeado antes:</p>
+  <div class="cap">Container com volume persistente</div>
+<pre><code class="language-bash">docker volume create grafana-storage
+
+docker run -d -p 3000:3000 --name=grafana \
+  --volume grafana-storage:/var/lib/grafana \
+  grafana/grafana:13.2.2
+
+docker ps --filter name=grafana</code></pre>
+  <p>Toda opção do arquivo de configuração pode ser passada como variável de ambiente no formato <code>GF_&lt;SEÇÃO&gt;_&lt;CHAVE&gt;</code>. Por exemplo, <code>-e GF_LOG_LEVEL=debug</code> liga os logs detalhados e <code>-e GF_SECURITY_ADMIN_PASSWORD=...</code> define a senha inicial do administrador. Fixar a tag da imagem (<code>13.2.2</code> em vez de <code>latest</code>) evita atualizações inesperadas.</p>
+
+  <h2>2.7 Primeiro acesso</h2>
+  <p>Com o serviço rodando, abra <b>http://localhost:3000</b>. O usuário e a senha iniciais são <code>admin</code> / <code>admin</code>, e o Grafana pede a troca da senha logo no primeiro login. Se a senha for perdida, ela pode ser redefinida pela linha de comando do servidor.</p>
+  <div class="two keep">
+    <figure style="margin:0"><img src="img/login.jpg" alt="Tela de login do Grafana"><figcaption>Figura 4. Tela de login do Grafana 13.2.</figcaption></figure>
+    <div>
+      <div class="cap" style="margin-top:0">Redefinindo a senha do admin</div>
+<pre><code class="language-bash"># Instalação via pacote
+sudo grafana cli admin \
+  reset-admin-password NovaSenha
+
+# Em Docker
+docker exec -it grafana grafana cli \
+  admin reset-admin-password NovaSenha</code></pre>
+      <div class="cap">Saúde do servidor</div>
+<pre><code class="language-bash">curl -s localhost:3000/api/health</code></pre>
+<pre class="out"><code class="nohighlight">{ "database": "ok", "version": "13.2.2" }</code></pre>
+    </div>
+  </div>
+
+  <h2>2.8 Arquivo de configuração</h2>
+  <p>O comportamento do servidor é definido por um arquivo INI com seções como <code>[server]</code>, <code>[database]</code>, <code>[security]</code> e <code>[smtp]</code>. Em instalações por pacote no Linux ele fica em <code>/etc/grafana/grafana.ini</code>; no Homebrew, sob <code>$(brew --prefix)/etc/grafana</code>; no Windows, em <code>conf\custom.ini</code>. Após qualquer alteração, reinicie o serviço.</p>
+  <div class="cap">Trecho de grafana.ini</div>
+<pre><code class="language-ini">[server]
+http_port = 3000
+domain = grafana.exemplo.com.br
+
+[database]
+# sqlite3 (padrão), mysql ou postgres
+type = sqlite3
+
+[security]
+admin_user = admin
+# troque antes de expor o servidor
+admin_password = admin
+
+[users]
+default_language = pt-BR</code></pre>
+
+  <h2>2.9 Problemas comuns</h2>
+  <table>
+    <tr><th style="width:32%">Sintoma</th><th>Causa e solução</th></tr>
+    <tr><td>Navegador não abre <code>localhost:3000</code></td><td>Serviço parado. Verifique com <code>systemctl status grafana-server</code>, <code>brew services list</code> ou <code>Get-Service Grafana</code> e leia os logs.</td></tr>
+    <tr><td><code>bind: address already in use</code></td><td>Outro programa ocupa a porta 3000. Troque <code>http_port</code> no INI ou mapeie outra porta no Docker (<code>-p 3001:3000</code>).</td></tr>
+    <tr><td>Outra máquina não acessa</td><td>Firewall bloqueando a porta 3000, ou servidor escutando só em <code>127.0.0.1</code> (opção <code>http_addr</code>).</td></tr>
+    <tr><td>Dashboards somem ao recriar o container</td><td>Faltou o volume em <code>/var/lib/grafana</code>.</td></tr>
+    <tr><td>Fonte de dados com erro de conexão em Docker</td><td>Dentro do container, <code>localhost</code> é o próprio container. Use o nome do serviço do Compose (ex.: <code>postgres:5432</code>).</td></tr>
+  </table>
+</section>
+
+<!-- ============ CAP 03 ============ -->
+<section class="sec">
+  <div class="kicker">Capítulo 03</div>
+  <h1 class="t">Primeiros passos na interface</h1>
+  <div class="lead">Os conceitos que aparecem em qualquer dashboard, de qualquer fonte.</div>
+  <div class="bar"></div>
+
+  <h2>3.1 Vocabulário essencial</h2>
+  <table>
+    <tr><th style="width:22%">Conceito</th><th>O que é</th></tr>
+    <tr><td><b>Fonte de dados</b></td><td>Conexão configurada com um sistema que guarda dados (PostgreSQL, Prometheus...). Identificada por um <code>uid</code>.</td></tr>
+    <tr><td><b>Dashboard</b></td><td>Conjunto de painéis com um período de tempo comum, variáveis e anotações. Salvo como um documento JSON.</td></tr>
+    <tr><td><b>Painel</b></td><td>Uma visualização (Time series, Stat, Gauge, Table...) alimentada por uma ou mais consultas.</td></tr>
+    <tr><td><b>Consulta (query)</b></td><td>O pedido feito à fonte: SQL, PromQL, LogQL. Cada consulta de um painel tem uma letra (<code>refId</code> A, B, C...).</td></tr>
+    <tr><td><b>Variável</b></td><td>Filtro no topo do dashboard cujo valor é injetado nas consultas, como <code>$tanque</code>.</td></tr>
+    <tr><td><b>Anotação</b></td><td>Marca de evento sobre os gráficos (um deploy, uma falha), vinda de uma consulta ou criada à mão.</td></tr>
+    <tr><td><b>Regra de alerta</b></td><td>Consulta avaliada periodicamente pelo servidor, que muda de estado e envia notificações.</td></tr>
+    <tr><td><b>Explore</b></td><td>Tela para investigar dados com consultas livres, sem montar um painel.</td></tr>
+  </table>
+
+  <h2>3.2 Adicionando uma fonte de dados</h2>
+  <p>Pelo menu <b>Conexões &gt; Fontes de dados &gt; Adicionar fonte de dados</b>, o Grafana lista os tipos disponíveis, agrupados por categoria. Para um PostgreSQL, informe host e porta, nome do banco, usuário e senha, e clique em <b>Salvar e testar</b>. O teste executa uma consulta simples e confirma a conexão.</p>
+  <figure><img src="img/newds.jpg" alt="Catálogo de fontes de dados"><figcaption>Figura 5. Catálogo de fontes de dados: séries temporais, logs, SQL, nuvem e plugins.</figcaption></figure>
+  <div class="tip"><b class="h">Use um usuário somente leitura</b>
+    <p>A documentação do Grafana recomenda que o usuário do banco usado pela fonte de dados tenha apenas permissão de <code>SELECT</code>. O editor de consultas aceita SQL livre; sem essa restrição, um <code>DELETE</code> escrito num painel seria executado de verdade.</p>
+  </div>
+
+  <h2>3.3 Criando um painel</h2>
+  <p>Em <b>Painéis de controle &gt; Novo &gt; Novo painel de controle</b>, crie um dashboard e adicione uma visualização pelo menu <b>Adicionar</b>. O editor de painel se divide em três áreas: a pré-visualização no alto, as consultas embaixo e as opções da visualização à direita. O editor SQL tem dois modos: <i>Builder</i>, que monta a consulta por menus, e <i>Code</i>, para escrever o SQL diretamente.</p>
+  <figure><img src="img/editpanel.jpg" alt="Editor de painel do Grafana"><figcaption>Figura 6. Editor do painel "Temperatura dos tanques": pré-visualização, consulta SQL em modo Code e opções do Time series.</figcaption></figure>
+  <p>Para consultas de séries temporais em SQL, o resultado precisa ter uma coluna de tempo chamada <code>time</code>, uma coluna numérica de valor e, opcionalmente, uma coluna <code>metric</code> cujo conteúdo vira o nome de cada série. Assim, uma única consulta gera uma linha por tanque no gráfico.</p>
+
+  <h2>3.4 Macros e variáveis</h2>
+  <p>Escrever o período fixo no SQL faria o painel ignorar o seletor de tempo. Por isso o plugin SQL oferece <b>macros</b>, expandidas pelo servidor antes de enviar a consulta ao banco:</p>
+  <table>
+    <tr><th style="width:34%">Macro</th><th>Vira</th></tr>
+    <tr><td><code>$__timeFilter(coluna)</code></td><td><code>coluna BETWEEN '&lt;início&gt;' AND '&lt;fim&gt;'</code>, conforme o período escolhido na tela.</td></tr>
+    <tr><td><code>$__timeGroupAlias(coluna, $__interval)</code></td><td>Agrupamento em baldes de tempo, com alias <code>time</code>.</td></tr>
+    <tr><td><code>$__interval</code></td><td>Tamanho do balde: período dividido pela largura do painel em pixels, nunca abaixo do mínimo da fonte.</td></tr>
+  </table>
+  <p>As <b>variáveis</b> funcionam do mesmo jeito, mas o valor vem de um filtro no topo do dashboard. Uma variável do tipo <i>Query</i> é preenchida por uma consulta, por exemplo <code>SELECT codigo FROM tanques</code>, e pode aceitar múltiplos valores e a opção "All".</p>
+  <div class="two keep">
+    <div><div class="cap">Escrito no painel</div>
+<pre><code class="language-sql">WHERE $__timeFilter(l.momento)
+  AND t.codigo IN ($tanque)</code></pre></div>
+    <div><div class="cap">O que chega ao PostgreSQL</div>
+<pre><code class="language-sql">WHERE l.momento BETWEEN '2026-11-30T12:00:00Z'
+                    AND '2026-11-30T13:00:00Z'
+  AND t.codigo IN ('TQ-01','TQ-02')</code></pre></div>
+  </div>
+
+  <h2>3.5 Da consulta à informação: opções de campo</h2>
+  <p>A consulta só traz números. Unidade, cor, texto e tipo de gráfico são decisões do painel, configuradas nas opções de campo (<i>field config</i>). O mesmo resultado pode virar linha, medidor ou tabela sem mudar o SQL.</p>
+  <table>
+    <tr><th style="width:22%">Opção</th><th>Função</th><th style="width:30%">Exemplo no projeto</th></tr>
+    <tr><td><b>Redução</b></td><td>Stat e Gauge mostram um valor só, calculado da série (último, média, máximo).</td><td>Último valor não nulo</td></tr>
+    <tr><td><b>Unidade</b></td><td>Formata o número: Celsius, porcentagem, bar, bytes.</td><td><code>21.3</code> vira <code>21,3 °C</code></td></tr>
+    <tr><td><b>Thresholds</b></td><td>Faixas de valor viram cores.</td><td>Rejeição: verde, laranja a partir de 3%, vermelho a partir de 5%</td></tr>
+    <tr><td><b>Value mappings</b></td><td>Troca um valor por texto e cor.</td><td><code>0</code> vira "DESLIGADA" em vermelho</td></tr>
+  </table>
+
+  <h2>3.6 Explore</h2>
+  <p>O menu <b>Explorar</b> abre um editor de consultas sem painel nem dashboard. Ele serve para investigar: testar um SQL, comparar duas consultas lado a lado, navegar por logs do Loki ou traces do Tempo. Uma consulta útil no Explore pode ser enviada para um dashboard com um clique. Para depurar um painel existente, o botão <b>Inspetor da consulta</b>, no editor, mostra a requisição enviada, o SQL final já com as macros expandidas e a resposta recebida.</p>
+</section>
+
+<!-- ============ CAP 04 ============ -->
+<section class="sec">
+  <div class="kicker">Capítulo 04</div>
+  <h1 class="t">Projeto prático: Cervejaria Byte</h1>
+  <div class="lead">Um ambiente completo, pequeno o suficiente para ser lido inteiro e configurado só por arquivos.</div>
+  <div class="bar"></div>
+
+  <h2>4.1 Cenário e arquitetura</h2>
+  <p>Uma cervejaria fictícia tem quatro tanques de fermentação, cada um com um estilo de cerveja e uma faixa de temperatura, e duas linhas de envase. Um script Python simula os sensores e grava leituras a cada 5 segundos num PostgreSQL. O Grafana lê esse banco, mostra tudo em tempo real e, quando um tanque passa do limite, dispara um alerta que é enviado por webhook a uma central de avisos.</p>
+  <figure>
+    <div class="box">
+    <svg viewBox="0 0 760 175" font-family="Inter" font-size="11">
+      <defs><marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#f46800"/></marker></defs>
+      <text x="10" y="18" font-size="14" font-weight="700">Cervejaria Byte: quatro serviços no Docker Compose</text>
+      <rect x="10" y="45" width="150" height="80" rx="10" fill="#fff" stroke="#d9dce2"/><rect x="10" y="45" width="4" height="80" fill="#3d71d9"/>
+      <text x="26" y="70" font-weight="700">simulador</text><text x="26" y="87" font-size="10" fill="#5b6170">Python 3.13 · psycopg</text><text x="26" y="104" font-size="10" fill="#5b6170">finge ser os sensores</text>
+      <rect x="205" y="45" width="150" height="80" rx="10" fill="#fff" stroke="#d9dce2"/><rect x="205" y="45" width="4" height="80" fill="#336791"/>
+      <text x="221" y="70" font-weight="700">postgres</text><text x="221" y="87" font-size="10" fill="#5b6170">PostgreSQL 18.6</text><text x="221" y="104" font-size="10" fill="#5b6170">cadastros e leituras</text>
+      <rect x="400" y="45" width="150" height="80" rx="10" fill="#111217"/>
+      <text x="416" y="70" font-weight="700" fill="#fff">grafana</text><text x="416" y="87" font-size="10" fill="#f9a35c">Grafana 13.2.2</text><text x="416" y="104" font-size="10" fill="#c9ccd4">painéis e alertas</text>
+      <rect x="595" y="45" width="155" height="80" rx="10" fill="#fff" stroke="#d9dce2"/><rect x="595" y="45" width="4" height="80" fill="#3d71d9"/>
+      <text x="611" y="70" font-weight="700">notificador</text><text x="611" y="87" font-size="10" fill="#5b6170">Python · http.server</text><text x="611" y="104" font-size="10" fill="#5b6170">central de avisos</text>
+      <g stroke="#f46800" stroke-width="2" marker-end="url(#d)"><line x1="162" y1="85" x2="202" y2="85"/><line x1="398" y1="85" x2="358" y2="85"/><line x1="552" y1="85" x2="592" y2="85"/></g>
+      <text x="165" y="77" font-size="9.5" fill="#5b6170">INSERT</text><text x="360" y="77" font-size="9.5" fill="#5b6170">SELECT</text><text x="552" y="77" font-size="9.5" fill="#5b6170">webhook</text>
+      <rect x="400" y="140" width="150" height="28" rx="8" fill="#fff6ee" stroke="#ffd9b8"/><text x="414" y="158" font-size="10">navegador → localhost:3000</text>
+      <line x1="475" y1="138" x2="475" y2="128" stroke="#f46800" stroke-width="2" marker-end="url(#d)"/>
+    </svg>
+    </div>
+    <figcaption>Figura 7. Arquitetura da demonstração. Só o Grafana expõe porta para fora do Docker.</figcaption>
+  </figure>
+
+  <h2>4.2 Estrutura de diretórios</h2>
+  <div class="cap">grafana-cervejaria/</div>
+<pre><code class="language-plaintext">grafana-cervejaria/
+├── docker-compose.yml               # os quatro serviços
+├── sql/                             # rodam sozinhos na 1ª inicialização do banco
+│   ├── 01_schema.sql                # tabelas
+│   ├── 02_dados_iniciais.sql        # tanques e linhas de envase
+│   └── 03_usuario_grafana.sql       # usuário só leitura para o Grafana
+├── simulador/
+│   ├── simulador.py                 # gera as leituras
+│   ├── refrigeracao.py              # liga/desliga a refrigeração (simula falhas)
+│   └── Dockerfile
+├── notificador/
+│   ├── notificador.py               # recebe o webhook de alerta do Grafana
+│   └── Dockerfile
+├── scripts/teste-e2e.sh             # teste de ponta a ponta
+├── .github/workflows/e2e.yml        # roda o teste a cada push
+└── grafana/
+    ├── provisioning/
+    │   ├── datasources/postgres.yml  # conexão com o banco
+    │   ├── dashboards/dashboards.yml # onde procurar dashboards
+    │   └── alerting/alertas.yml      # regra, contact point e política
+    └── dashboards/cervejaria.json   # o dashboard</code></pre>
+
+  <h2>4.3 Banco de dados: cadastros e séries temporais</h2>
+  <p>O PostgreSQL executa automaticamente os scripts da pasta <code>sql/</code> na primeira inicialização. O schema separa cadastros (tanques e linhas) de séries temporais, que têm uma linha por leitura e um índice por <code>momento</code>, a coluna usada por <code>$__timeFilter</code>.</p>
+  <div class="cap">sql/01_schema.sql (trecho)</div>
+<pre><code class="language-sql">CREATE TABLE tanques (
+    id                  SERIAL PRIMARY KEY,
+    codigo              TEXT          NOT NULL UNIQUE,  -- ex.: TQ-01
+    estilo              TEXT          NOT NULL,         -- ex.: Pilsen
+    capacidade_l        INTEGER       NOT NULL,
+    temp_alvo_c         NUMERIC(4, 1) NOT NULL,         -- temperatura ideal de fermentação
+    temp_max_c          NUMERIC(4, 1) NOT NULL,         -- acima disso o Grafana dispara alerta
+    refrigeracao_ligada BOOLEAN       NOT NULL DEFAULT true
+);
+
+CREATE TABLE leituras_tanque (
+    momento       TIMESTAMPTZ   NOT NULL DEFAULT now(),
+    tanque_id     INTEGER       NOT NULL REFERENCES tanques (id),
+    temperatura_c NUMERIC(5, 2) NOT NULL,
+    pressao_bar   NUMERIC(4, 2) NOT NULL,
+    ph            NUMERIC(3, 2) NOT NULL
+);
+CREATE INDEX ON leituras_tanque (momento);
+CREATE INDEX ON leituras_tanque (tanque_id, momento DESC);
+
+-- Acontecimentos importantes (falhas, normalizações). Viram marcações nos gráficos.
+CREATE TABLE eventos (
+    id        SERIAL PRIMARY KEY,
+    momento   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    tanque_id INTEGER REFERENCES tanques (id),
+    tipo      TEXT NOT NULL CHECK (tipo IN ('falha', 'normalizado')),
+    descricao TEXT NOT NULL
+);</code></pre>
+  <p>Cada estilo fermenta numa faixa diferente, e o limite de alerta é um dado do cadastro, não um número fixo na regra:</p>
+  <table>
+    <tr><th>Tanque</th><th>Estilo</th><th>Capacidade</th><th>Alvo</th><th>Máximo</th></tr>
+    <tr><td>TQ-01</td><td>Pilsen</td><td>5.000 L</td><td>11,0 °C</td><td>13,0 °C</td></tr>
+    <tr><td>TQ-02</td><td>IPA</td><td>3.000 L</td><td>19,0 °C</td><td>21,0 °C</td></tr>
+    <tr><td>TQ-03</td><td>Weiss</td><td>3.000 L</td><td>20,0 °C</td><td>22,0 °C</td></tr>
+    <tr><td>TQ-04</td><td>Stout</td><td>2.000 L</td><td>18,0 °C</td><td>20,0 °C</td></tr>
+  </table>
+  <div class="cap">sql/03_usuario_grafana.sql (sem o cabeçalho de comentários)</div>
+<pre><code class="language-sql">-- Usuário exclusivo do Grafana, só com permissão de leitura
+CREATE ROLE grafana_leitor WITH LOGIN PASSWORD 'leitor';
+
+GRANT USAGE ON SCHEMA public TO grafana_leitor;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO grafana_leitor;</code></pre>
+
+  <h2>4.4 Simulador de sensores</h2>
+  <p>O simulador mantém o estado de cada tanque em memória e aplica uma "física de mentirinha": com refrigeração, a temperatura converge exponencialmente para o alvo; sem ela, sobe 2,5 °C por minuto até a temperatura ambiente. Na primeira execução, ele gera 6 horas de histórico, incluindo uma falha passada no TQ-03, para os gráficos não começarem vazios.</p>
+  <div class="cap">simulador/simulador.py: evolução da temperatura</div>
+<pre><code class="language-python">def avancar_temperatura(tanque: Tanque, segundos: float) -> None:
+    """Com refrigeração, a temperatura converge para o alvo; sem ela, sobe até a do ambiente."""
+    if tanque.refrigeracao_ligada:
+        fator = 1 - math.exp(-segundos / TEMPO_RESFRIAMENTO_S)
+        tanque.temperatura_c += (tanque.temp_alvo_c - tanque.temperatura_c) * fator
+    else:
+        tanque.temperatura_c += AQUECIMENTO_C_POR_MINUTO * segundos / 60
+        tanque.temperatura_c = min(tanque.temperatura_c, TEMPERATURA_AMBIENTE_C)
+    tanque.temperatura_c += random.gauss(0, 0.05)  # ruído do sensor</code></pre>
+  <div class="cap">simulador/simulador.py: gravação em lote</div>
+<pre><code class="language-python">def gravar(conn: psycopg.Connection, leituras: list[tuple], producao: list[tuple]) -> None:
+    with conn.transaction(), conn.cursor() as cur:
+        cur.executemany(
+            "INSERT INTO leituras_tanque (momento, tanque_id, temperatura_c, pressao_bar, ph)"
+            " VALUES (%s, %s, %s, %s, %s)",
+            leituras,
+        )
+        cur.executemany(
+            "INSERT INTO producao_envase (momento, linha_id, unidades_ok, unidades_rejeitadas)"
+            " VALUES (%s, %s, %s, %s)",
+            producao,
+        )</code></pre>
+  <p>O script <code>refrigeracao.py</code> liga ou desliga a refrigeração de um tanque atualizando o cadastro e gravando um registro em <code>eventos</code>. A cada ciclo, o simulador relê esse estado; o Grafana, por sua vez, transforma o evento numa anotação nos gráficos.</p>
+
+  <h2>4.5 Provisionamento: configuração como código</h2>
+  <p>Nada no projeto é configurado clicando na interface. Ao iniciar, o Grafana lê os arquivos YAML de <code>/etc/grafana/provisioning</code> e cria fonte de dados, dashboards e alertas. O <code>docker-compose.yml</code> monta as pastas do repositório nesses caminhos:</p>
+  <div class="cap">docker-compose.yml: serviço grafana (trecho)</div>
+<pre><code class="language-yaml">grafana:
+  image: grafana/grafana:13.2.2
+  ports:
+    - "3000:3000"
+  environment:
+    GF_SECURITY_ADMIN_USER: admin
+    GF_SECURITY_ADMIN_PASSWORD: cervejaria
+    GF_USERS_DEFAULT_LANGUAGE: pt-BR
+  volumes:
+    # "z" libera a pasta para o container em hosts com SELinux
+    - ./grafana/provisioning:/etc/grafana/provisioning:ro,z
+    - ./grafana/dashboards:/etc/grafana/dashboards:ro,z
+    - dados-grafana:/var/lib/grafana
+  depends_on:
+    postgres:
+      condition: service_healthy</code></pre>
+  <div class="cap">grafana/provisioning/datasources/postgres.yml</div>
+<pre><code class="language-yaml">apiVersion: 1
+
+datasources:
+  - name: Cervejaria (PostgreSQL)
+    uid: cervejaria-pg            # identificador usado por painéis e alertas
+    type: grafana-postgresql-datasource
+    url: postgres:5432            # nome do serviço na rede do Compose
+    user: grafana_leitor          # usuário só leitura
+    isDefault: true
+    jsonData:
+      database: cervejaria
+      sslmode: disable
+      timeInterval: 5s            # o simulador grava a cada 5 segundos
+    secureJsonData:
+      password: leitor            # guardada criptografada no banco interno</code></pre>
+  <p>O campo <code>timeInterval</code> define o menor <code>$__interval</code> possível: não faz sentido agrupar em baldes menores que o intervalo em que os dados chegam. A chave <code>secureJsonData</code> é gravada criptografada e nunca volta para o navegador.</p>
+  <div class="cap">grafana/provisioning/dashboards/dashboards.yml</div>
+<pre><code class="language-yaml">apiVersion: 1
+
+providers:
+  - name: cervejaria
+    folder: Cervejaria            # pasta criada na interface
+    type: file
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/dashboards  # todo .json daqui vira dashboard</code></pre>
+  <div class="note"><b class="h">Por que provisionar?</b>
+    <p>Com o provisionamento, o ambiente inteiro é reproduzível: quem clona o repositório e roda <code>docker compose up</code> recebe o mesmo Grafana, já conectado e com o dashboard e os alertas prontos. As mudanças passam por revisão no Git como qualquer código, e o mesmo mecanismo serve para promover dashboards entre ambientes de desenvolvimento e produção.</p>
+  </div>
+
+  <h2>4.6 O dashboard em JSON</h2>
+  <p>Todo dashboard é um documento JSON, o <i>JSON model</i>. É isso que o Grafana grava no banco interno ao salvar, o que se exporta e importa entre instalações e o que o projeto carrega do disco. No Grafana 13 ele pode ser visto e editado no modo de edição do dashboard, pelo botão <b>Código</b> da barra lateral.</p>
+  <div class="cap">grafana/dashboards/cervejaria.json (estrutura)</div>
+<pre><code class="language-javascript">{
+  "uid": "cervejaria",                        // vai na URL: /d/cervejaria
+  "title": "Cervejaria Byte: Monitoramento da Produção",
+  "time": { "from": "now-1h", "to": "now" },  // período padrão
+  "refresh": "5s",                            // atualização automática
+  "templating": { "list": [ /* variável $tanque */ ] },
+  "annotations": { "list": [ /* eventos da fábrica */ ] },
+  "panels": [ /* 10 painéis */ ],
+  "schemaVersion": 41                         // versão do formato
+}</code></pre>
+  <p>Cada painel segue a mesma anatomia: tipo de visualização, fonte (apenas pelo <code>uid</code>, sem endereço nem senha), consultas, opções de campo e posição numa grade de 24 colunas.</p>
+  <div class="cap">grafana/dashboards/cervejaria.json: painel 5, "Temperatura dos tanques" (resumido)</div>
+<pre><code class="language-javascript">{
+  "id": 5,
+  "type": "timeseries",
+  "title": "Temperatura dos tanques",
+  "datasource": { "uid": "cervejaria-pg" },
+  "targets": [{
+    "refId": "A",
+    "format": "time_series",
+    "rawSql": "SELECT $__timeGroupAlias(l.momento, $__interval),
+                      t.codigo || ' ' || t.estilo AS metric,
+                      avg(l.temperatura_c) AS value
+               FROM leituras_tanque l
+               JOIN tanques t ON t.id = l.tanque_id
+               WHERE $__timeFilter(l.momento) AND t.codigo IN ($tanque)
+               GROUP BY 1, 2 ORDER BY 1"
+  }],
+  "fieldConfig": { "defaults": { "unit": "celsius", "decimals": 1,
+    "custom": { "lineWidth": 2, "fillOpacity": 10 } } },
+  "options": { "tooltip": { "mode": "multi", "sort": "desc" } },
+  "gridPos": { "x": 0, "y": 5, "w": 16, "h": 10 }  // h em blocos de 30 px
+}</code></pre>
+
+  <h2>4.7 Os painéis e suas consultas</h2>
+  <table>
+    <tr><th style="width:5%">#</th><th style="width:28%">Painel</th><th style="width:15%">Tipo</th><th>O que a consulta faz</th></tr>
+    <tr><td>1</td><td>Envasadas</td><td>Stat</td><td>Soma das unidades boas no período</td></tr>
+    <tr><td>2</td><td>Taxa de rejeição</td><td>Stat</td><td>Rejeitadas sobre o total, em %, com thresholds 3% e 5%</td></tr>
+    <tr><td>3</td><td>Tanques em alerta</td><td>Stat</td><td>Conta tanques cuja última leitura passa do máximo</td></tr>
+    <tr><td>4</td><td>Refrigeração</td><td>Stat</td><td>Estado de cada tanque, com value mapping 0/1</td></tr>
+    <tr><td>5</td><td>Temperatura dos tanques</td><td>Time series</td><td>Média por balde de tempo, uma série por tanque</td></tr>
+    <tr><td>6</td><td>Desvio da temperatura ideal</td><td>Gauge</td><td>Última leitura menos a temperatura alvo</td></tr>
+    <tr><td>7</td><td>Produção por linha de envase</td><td>Time series (barras)</td><td>Unidades por balde, empilhadas por linha</td></tr>
+    <tr><td>8</td><td>Pressão dos tanques</td><td>Time series</td><td>Média da pressão por tanque</td></tr>
+    <tr><td>9</td><td>Eventos da fábrica</td><td>Table</td><td>Últimos 20 eventos de falha e normalização</td></tr>
+    <tr><td>10</td><td>Alertas ativos</td><td>Alert list</td><td>Lista do próprio Grafana, sem consulta SQL</td></tr>
+  </table>
+  <p>O painel de refrigeração mostra como separar dado e apresentação. O SQL devolve <code>0</code> ou <code>1</code>; o value mapping transforma isso em texto e cor:</p>
+  <div class="two keep">
+    <div><div class="cap">cervejaria.json: consulta do painel 4</div>
+<pre><code class="language-sql">SELECT codigo AS "Tanque",
+       CASE WHEN refrigeracao_ligada THEN 1 ELSE 0 END AS "Refrigeração"
+FROM tanques
+WHERE codigo IN ($tanque)
+ORDER BY codigo</code></pre></div>
+    <div><div class="cap">cervejaria.json: value mapping do painel 4 (resumido)</div>
+<pre><code class="language-json">"mappings": [{
+  "type": "value",
+  "options": {
+    "0": { "text": "DESLIGADA", "color": "red" },
+    "1": { "text": "Ligada",    "color": "green" }
+  }
+}]</code></pre></div>
+  </div>
+  <p>A variável <code>$tanque</code> é do tipo <i>Query</i>, preenchida por <code>SELECT codigo FROM tanques ORDER BY codigo</code>, com seleção múltipla e opção "All". A anotação "Eventos da fábrica" usa uma consulta que devolve as colunas <code>time</code>, <code>text</code> e <code>tags</code>, que o Grafana desenha como linhas verticais:</p>
+  <div class="cap">cervejaria.json: consulta da anotação</div>
+<pre><code class="language-sql">SELECT e.momento   AS time,
+       e.descricao AS text,
+       e.tipo      AS tags
+FROM eventos e
+WHERE $__timeFilter(e.momento)</code></pre>
+
+  <h2>4.8 Subindo o ambiente</h2>
+  <p>Os únicos pré-requisitos são Git e Docker com Docker Compose (no Windows e no macOS, o Docker Desktop já inclui os dois). Não é preciso instalar Python, PostgreSQL nem Grafana na máquina.</p>
+  <div class="cap">Clonar e subir</div>
+<pre><code class="language-bash">git clone https://github.com/nicolassmotta/grafana-cervejaria.git
+cd grafana-cervejaria
+docker compose up -d --build
+docker compose ps</code></pre>
+  <div class="cap">Saída de docker compose ps</div>
+<pre class="out"><code class="nohighlight">SERVICE       IMAGE                            STATUS                   PORTS
+grafana       grafana/grafana:13.2.2           Up 3 minutes             0.0.0.0:3000->3000/tcp
+notificador   grafana-cervejaria-notificador   Up 3 minutes
+postgres      postgres:18.6-alpine             Up 3 minutes (healthy)   5432/tcp
+simulador     grafana-cervejaria-simulador     Up 3 minutes</code></pre>
+  <p>Abra <b>http://localhost:3000/d/cervejaria</b> e entre com <code>admin</code> / <code>cervejaria</code>. O dashboard já aparece com 6 horas de histórico. A Figura 8 mostra o estado durante uma falha simulada no TQ-02, que será reproduzida no capítulo 6.</p>
+  <figure><img src="img/dashboard.jpg" alt="Dashboard da Cervejaria Byte"><figcaption>Figura 8. Dashboard da Cervejaria Byte com a refrigeração do TQ-02 desligada: card vermelho, anotações tracejadas, medidor em 3,3 °C de desvio e um tanque em alerta.</figcaption></figure>
+</section>
+
+<!-- ============ CAP 05 ============ -->
+<section class="sec">
+  <div class="kicker">Capítulo 05</div>
+  <h1 class="t">Alertas e notificações</h1>
+  <div class="lead">O servidor avalia as regras sozinho, com o dashboard aberto ou fechado.</div>
+  <div class="bar"></div>
+
+  <h2>5.1 Os três blocos do alerting</h2>
+  <p>O sistema de alertas do Grafana separa três decisões. A <b>regra</b> decide <i>quando</i> algo está errado. A <b>política de notificação</b> decide <i>como</i> agrupar os avisos e de quanto em quanto tempo repeti-los. O <b>contact point</b> decide <i>para onde</i> a mensagem vai: Slack, Microsoft Teams, Telegram, e-mail, PagerDuty ou um webhook genérico.</p>
+  <figure>
+    <div class="box">
+    <svg viewBox="0 0 760 110" font-family="Inter" font-size="11">
+      <defs><marker id="e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#f46800"/></marker></defs>
+      <rect x="10" y="15" width="210" height="80" rx="10" fill="#fff" stroke="#d9dce2"/><text x="26" y="38" font-size="9" font-weight="700" fill="#f46800">QUANDO</text><text x="26" y="58" font-weight="700" font-size="12.5">Regra de alerta</text><text x="26" y="77" font-size="10" fill="#5b6170">query + condição + pendência</text>
+      <rect x="275" y="15" width="210" height="80" rx="10" fill="#111217"/><text x="291" y="38" font-size="9" font-weight="700" fill="#f9a35c">COMO</text><text x="291" y="58" font-weight="700" font-size="12.5" fill="#fff">Política de notificação</text><text x="291" y="77" font-size="10" fill="#c9ccd4">agrupamento e repetição</text>
+      <rect x="540" y="15" width="210" height="80" rx="10" fill="#fff" stroke="#d9dce2"/><text x="556" y="38" font-size="9" font-weight="700" fill="#f46800">PARA ONDE</text><text x="556" y="58" font-weight="700" font-size="12.5">Contact point</text><text x="556" y="77" font-size="10" fill="#5b6170">webhook, Slack, e-mail...</text>
+      <g stroke="#f46800" stroke-width="2" marker-end="url(#e)"><line x1="222" y1="55" x2="272" y2="55"/><line x1="487" y1="55" x2="537" y2="55"/></g>
+    </svg>
+    </div>
+    <figcaption>Figura 9. Regra, política e contact point: responsabilidades separadas.</figcaption>
+  </figure>
+
+  <h2>5.2 A regra: uma consulta, uma condição, várias instâncias</h2>
+  <p>A regra do projeto roda a cada 10 segundos. A consulta <b>A</b> calcula quantos graus cada tanque está acima do seu limite (valor negativo significa dentro da faixa). A expressão <b>C</b> é um threshold do próprio Grafana: excesso maior que zero. Como a consulta devolve uma linha por tanque, a regra é <b>multidimensional</b>: cada linha vira uma instância de alerta independente, identificada pelos rótulos <code>tanque</code> e <code>estilo</code>.</p>
+  <div class="cap">grafana/provisioning/alerting/alertas.yml: regra (trecho)</div>
+<pre><code class="language-yaml">groups:
+  - orgId: 1
+    name: Tanques de fermentação
+    folder: Cervejaria
+    interval: 10s                       # avaliação a cada 10 segundos
+    rules:
+      - uid: temperatura-acima-do-limite
+        title: Temperatura acima do limite
+        condition: C
+        data:
+          - refId: A                    # excesso de cada tanque
+            datasourceUid: cervejaria-pg
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              format: table
+              rawSql: |
+                SELECT DISTINCT ON (t.codigo)
+                       t.codigo                       AS tanque,
+                       t.estilo                       AS estilo,
+                       l.temperatura_c - t.temp_max_c AS excesso_c
+                FROM leituras_tanque l
+                JOIN tanques t ON t.id = l.tanque_id
+                WHERE l.momento > now() - interval '1 minute'
+                ORDER BY t.codigo, l.momento DESC
+          - refId: C                    # condição: excesso > 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+        for: 20s                        # pendente por 20 s antes de disparar
+        noDataState: NoData
+        execErrState: Error
+        labels:
+          severidade: critica
+        annotations:
+          __dashboardUid__: cervejaria  # liga a regra ao painel 5
+          __panelId__: "5"
+          summary: '{{ $labels.tanque }} ({{ $labels.estilo }}) está acima da temperatura máxima'
+          description: 'Excesso atual: {{ printf "%.1f" $values.A.Value }} °C acima do limite. Verifique a refrigeração.'</code></pre>
+  <p>Os textos de <code>summary</code> e <code>description</code> são templates: <code>$labels</code> traz os rótulos da instância e <code>$values</code> os valores das consultas. As anotações especiais <code>__dashboardUid__</code> e <code>__panelId__</code> fazem as mudanças de estado do alerta aparecerem no gráfico de temperatura.</p>
+
+  <h2>5.3 Estados de uma instância</h2>
+  <table>
+    <tr><th style="width:20%">Estado</th><th>Significado</th></tr>
+    <tr><td><b>Normal</b></td><td>A condição é falsa.</td></tr>
+    <tr><td><b>Pending</b> (Pendente)</td><td>A condição ficou verdadeira e o Grafana está contando o período <code>for</code>. Serve para ignorar picos isolados.</td></tr>
+    <tr><td><b>Alerting</b> (Disparado)</td><td>A condição continuou verdadeira por todo o <code>for</code>. A notificação é enviada.</td></tr>
+    <tr><td><b>Recovering</b></td><td>A condição voltou a ser falsa e o alerta está se resolvendo.</td></tr>
+    <tr><td><b>NoData</b> / <b>Error</b></td><td>A consulta voltou vazia ou falhou. O projeto trata os dois para avisar se o simulador parar ou o banco cair.</td></tr>
+  </table>
+  <figure><img src="img/rule.jpg" alt="Instâncias da regra de alerta"><figcaption>Figura 10. A regra provisionada com quatro instâncias: TQ-02 em Alerting e os demais tanques em Normal.</figcaption></figure>
+
+  <h2>5.4 Política e contact point</h2>
+  <div class="cap">grafana/provisioning/alerting/alertas.yml: para onde e como (sem comentários de cabeçalho)</div>
+<pre><code class="language-yaml">contactPoints:
+  - orgId: 1
+    name: Central da fábrica
+    receivers:
+      - uid: central-da-fabrica
+        type: webhook
+        settings:
+          url: http://notificador:8000/alertas
+          httpMethod: POST
+
+policies:
+  - orgId: 1
+    receiver: Central da fábrica
+    group_by: [alertname, tanque]   # um aviso separado por tanque
+    group_wait: 1s                  # avisa logo que o alerta dispara
+    group_interval: 10s
+    repeat_interval: 1h             # repete enquanto continuar disparado</code></pre>
+  <p>Trocar o destino para Slack ou Teams exige apenas outro <code>type</code> e as credenciais do canal; a regra e a política continuam iguais.</p>
+
+  <h2>5.5 O notificador: recebendo o webhook</h2>
+  <p>O contact point do tipo webhook faz um <code>POST</code> com um JSON que contém a lista <code>alerts</code>; cada item traz <code>status</code> (<code>firing</code> ou <code>resolved</code>), <code>labels</code> e <code>annotations</code>. O notificador do projeto usa só a biblioteca padrão do Python:</p>
+  <div class="cap">notificador/notificador.py: recebimento do webhook (trecho)</div>
+<pre><code class="language-python">class Receptor(BaseHTTPRequestHandler):
+    def do_POST(self) -> None:
+        tamanho = int(self.headers.get("Content-Length", 0))
+        notificacao = json.loads(self.rfile.read(tamanho) or b"{}")
+        # O Grafana agrupa alertas: uma notificação pode trazer vários
+        for alerta in notificacao.get("alerts", []):
+            print(formatar(alerta), flush=True)
+        self.send_response(200)
+        self.end_headers()</code></pre>
+  <div class="tip"><b class="h">Webhook é a porta de integração</b>
+    <p>O mesmo mecanismo permite abrir um chamado num sistema interno, acionar uma automação ou registrar o incidente num banco. Em produção, proteja o endpoint com HTTPS e autenticação, que o contact point webhook suporta.</p>
+  </div>
+</section>
+
+<!-- ============ CAP 06 ============ -->
+<section class="sec">
+  <div class="kicker">Capítulo 06</div>
+  <h1 class="t">Testes: roteiro manual, API e ponta a ponta</h1>
+  <div class="lead">Do teste visual de uma falha a uma verificação automática a cada push.</div>
+  <div class="bar"></div>
+
+  <h2>6.1 Simulando uma falha</h2>
+  <p>Com o ambiente no ar, acompanhe o simulador e a central de avisos num terminal e, em outro, desligue a refrigeração do TQ-02:</p>
+  <div class="cap">Terminal 1: logs</div>
+<pre><code class="language-bash">docker compose logs -f simulador notificador</code></pre>
+  <div class="cap">Terminal 2: provocar a falha</div>
+<pre><code class="language-bash">docker compose exec simulador python refrigeracao.py desligar TQ-02</code></pre>
+  <p>O que se observa no dashboard, nesta ordem:</p>
+  <ul class="check">
+    <li>O card <b>Refrigeração</b> do TQ-02 fica vermelho imediatamente, e uma anotação tracejada aparece nos gráficos.</li>
+    <li>A temperatura do TQ-02 sobe cerca de 2,5 °C por minuto e, em aproximadamente 1 minuto, passa de 21 °C, o limite da IPA.</li>
+    <li>O card <b>Tanques em alerta</b> vai para 1 e o alerta fica <b>Pendente</b>.</li>
+    <li>20 segundos depois, o alerta <b>dispara</b> e o notificador imprime a mensagem.</li>
+  </ul>
+  <div class="cap">Saída real do notificador e do simulador</div>
+<pre class="out"><code class="nohighlight">10:03:51  [ALERTA DISPARADO] TQ-02 (IPA) está acima da temperatura máxima
+          Excesso atual: 1.0 °C acima do limite. Verifique a refrigeração.
+          severidade: critica
+10:04:33  TQ-01  11.1°C  TQ-02  23.5°C (SEM REFRIGERAÇÃO)  TQ-03  20.2°C  TQ-04  17.8°C  |  L1 +29  L2 +46</code></pre>
+  <p>Para encerrar, religue a refrigeração. A temperatura volta ao alvo, o alerta é resolvido em cerca de 20 segundos e o notificador mostra <code>[ALERTA RESOLVIDO] TQ-02 (IPA) voltou ao normal</code>.</p>
+<pre><code class="language-bash">docker compose exec simulador python refrigeracao.py ligar TQ-02
+docker compose exec simulador python refrigeracao.py status</code></pre>
+
+  <h2>6.2 Testando pela API HTTP</h2>
+  <p>Tudo o que a interface faz passa pela API HTTP do servidor, que também pode ser usada por scripts. O endpoint <code>/api/ds/query</code> é o mesmo que o painel chama: recebe o período e as consultas e devolve data frames.</p>
+  <div class="cap">Consultando o banco através do Grafana</div>
+<pre><code class="language-bash">curl -s -u admin:cervejaria -H 'Content-Type: application/json' \
+  -X POST localhost:3000/api/ds/query \
+  -d '{"from":"now-5m","to":"now","queries":[{"refId":"A",
+       "datasource":{"uid":"cervejaria-pg"},"format":"table",
+       "rawSql":"SELECT codigo, estilo, temp_alvo_c, temp_max_c FROM tanques"}]}'</code></pre>
+  <div class="cap">Resposta (resumida): um data frame colunar</div>
+<pre class="out"><code class="nohighlight">{ "results": { "A": { "status": 200, "frames": [{
+    "schema": { "fields": [
+        { "name": "codigo",      "type": "string" },
+        { "name": "estilo",      "type": "string" },
+        { "name": "temp_alvo_c", "type": "number" },
+        { "name": "temp_max_c",  "type": "number" } ] },
+    "data": { "values": [
+        ["TQ-01", "TQ-02", "TQ-03", "TQ-04"],
+        ["Pilsen", "IPA", "Weiss", "Stout"],
+        [11, 19, 20, 18],
+        [13, 21, 22, 20] ] }
+}] } } }</code></pre>
+  <p>Repare que os valores vêm por coluna, não por linha: é o formato data frame descrito no capítulo 1. Outros endpoints úteis para verificação:</p>
+  <table>
+    <tr><th style="width:52%">Endpoint</th><th>Retorna</th></tr>
+    <tr><td><code>GET /api/health</code></td><td>Saúde do servidor e do banco interno</td></tr>
+    <tr><td><code>GET /api/datasources/uid/cervejaria-pg/health</code></td><td><code>{"message":"Database Connection OK","status":"OK"}</code></td></tr>
+    <tr><td><code>GET /api/dashboards/uid/cervejaria</code></td><td>O JSON model do dashboard</td></tr>
+    <tr><td><code>GET /api/prometheus/grafana/api/v1/rules</code></td><td>Regras e estado atual de cada instância de alerta</td></tr>
+  </table>
+
+  <h2>6.3 Teste automatizado de ponta a ponta</h2>
+  <p>O script <code>scripts/teste-e2e.sh</code> executa sozinho todo o roteiro da seção 6.1 e confere cada etapa pela API, esperando com tempo limite em vez de pausas fixas. Ele não apaga dados e pode ser rodado várias vezes seguidas.</p>
+  <div class="cap">scripts/teste-e2e.sh: núcleo do roteiro</div>
+<pre><code class="language-bash">passo "Simulando falha na refrigeração do $TANQUE"
+docker compose exec -T simulador python refrigeracao.py desligar "$TANQUE"
+esperar "alerta ficou Pendente" 120 alerta_em Pending
+esperar "alerta disparou" 60 alerta_em Alerting
+esperar "notificador recebeu o aviso de alerta disparado" 30 notificou "ALERTA DISPARADO"
+
+passo "Religando a refrigeração do $TANQUE"
+docker compose exec -T simulador python refrigeracao.py ligar "$TANQUE"
+esperar "alerta voltou ao normal" 120 alerta_em Normal
+esperar "notificador recebeu o aviso de alerta resolvido" 60 notificou "ALERTA RESOLVIDO"</code></pre>
+  <div class="cap">Execução em 30 de novembro de 2026</div>
+<pre class="out"><code class="nohighlight">==> Serviços
+    OK: Grafana respondendo
+    OK: simulador gravando leituras no PostgreSQL
+==> Provisionamento do Grafana
+    OK: fonte de dados conectada ao banco
+    OK: dashboard carregado
+==> Estado inicial
+    OK: alerta do TQ-02 em Normal
+==> Simulando falha na refrigeração do TQ-02
+    OK: alerta ficou Pendente
+    OK: alerta disparou
+    OK: notificador recebeu o aviso de alerta disparado
+==> Religando a refrigeração do TQ-02
+    OK: alerta voltou ao normal
+    OK: notificador recebeu o aviso de alerta resolvido
+
+Tudo certo: sensores -> PostgreSQL -> Grafana -> alerta -> notificação.</code></pre>
+
+  <h2>6.4 Integração contínua</h2>
+  <p>O mesmo teste roda no GitHub Actions a cada push, numa máquina limpa. Isso garante que o ambiente sobe do zero e que provisionamento, regra e notificação continuam funcionando juntos.</p>
+  <div class="cap">.github/workflows/e2e.yml (resumido)</div>
+<pre><code class="language-yaml">name: Teste ponta a ponta
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Sobe o ambiente, simula uma falha e confere alerta e notificação
+        run: ./scripts/teste-e2e.sh
+      - name: Mostra os logs se algo falhou
+        if: failure()
+        run: docker compose logs
+      - name: Derruba o ambiente
+        if: always()
+        run: docker compose down -v</code></pre>
+  <div class="note"><b class="h">Parar e recomeçar</b>
+    <p><code>docker compose down</code> para tudo e mantém os dados. <code>docker compose down -v</code> também apaga os volumes; o próximo <code>up</code> recria o banco e gera um histórico novo. Mudanças nos arquivos de <code>sql/</code> só têm efeito com o banco recriado.</p>
+  </div>
+</section>
+
+<!-- ============ CAP 07 ============ -->
+<section class="sec">
+  <div class="kicker">Capítulo 07</div>
+  <h1 class="t">Boas práticas e próximos passos</h1>
+  <div class="lead">O que muda quando o Grafana sai da máquina local e passa a atender um time.</div>
+  <div class="bar"></div>
+
+  <h2>7.1 Segurança</h2>
+  <ul class="check">
+    <li>Troque a senha do <code>admin</code> antes de expor o servidor e crie usuários individuais, com papéis Viewer, Editor ou Admin.</li>
+    <li>Coloque o Grafana atrás de HTTPS, seja por configuração própria (<code>protocol = https</code>) ou por um proxy reverso.</li>
+    <li>Prefira login centralizado (OAuth, LDAP ou SAML) a contas locais quando houver um provedor de identidade.</li>
+    <li>Use usuários somente leitura nas fontes de dados, como o <code>grafana_leitor</code> do projeto.</li>
+    <li>Não versione senhas: o projeto as fixa no Compose por ser uma demo local; em produção, use variáveis de ambiente ou um gerenciador de segredos. Para automações, use <i>service accounts</i> com tokens em vez da senha do admin.</li>
+  </ul>
+
+  <h2>7.2 Operação em produção</h2>
+  <p>O SQLite embutido atende bem uma instância única. Para alta disponibilidade, a documentação recomenda trocar o banco interno por MySQL ou PostgreSQL e rodar mais de uma instância do Grafana atrás de um balanceador, todas apontando para o mesmo banco. Faça backup desse banco: ele guarda usuários, dashboards editados na interface e o estado dos alertas. Monitore o próprio Grafana, que expõe métricas no formato Prometheus em <code>/metrics</code>.</p>
+
+  <h2>7.3 Dashboards como código</h2>
+  <p>O provisionamento por arquivos usado neste manual é o primeiro nível. As versões recentes ampliam esse caminho com o <b>Git Sync</b>, que sincroniza dashboards com um repositório Git diretamente pela interface, e com um novo schema de dashboards. Para gerenciar muitas instâncias, existe ainda o provider oficial do Terraform. Em todos os casos, a ideia é a mesma do projeto: o estado desejado vive no Git e passa por revisão.</p>
+
+  <h2>7.4 Ecossistema para explorar</h2>
+  <table>
+    <tr><th style="width:24%">Área</th><th>O que aprofundar</th></tr>
+    <tr><td>Prometheus</td><td>Coleta de métricas de aplicações e servidores, consultas em PromQL e o padrão de fato para métricas em Kubernetes.</td></tr>
+    <tr><td>Pilha LGTM</td><td>Loki (logs), Grafana, Tempo (traces) e Mimir (métricas em escala), todos da Grafana Labs.</td></tr>
+    <tr><td>Transformações</td><td>Junção, filtro e cálculo entre resultados de consultas diferentes, sem mudar o SQL.</td></tr>
+    <tr><td>Alerting avançado</td><td>Silenciamentos, janelas de manutenção (mute timings), templates de mensagem e roteamento por rótulo.</td></tr>
+    <tr><td>Plugins</td><td>Catálogo com fontes como MongoDB e Snowflake, painéis extras e o SDK para criar plugins próprios.</td></tr>
+    <tr><td>Grafana Cloud</td><td>Plano gratuito para experimentar sem instalar nada; o site play.grafana.org tem dashboards de demonstração.</td></tr>
+  </table>
+
+  <h2>7.5 Quando usar o Grafana?</h2>
+  <p>O Grafana é uma escolha natural quando os dados já existem em um ou mais sistemas e o time precisa enxergá-los em tempo real, com alertas e sem copiar dados para uma nova ferramenta. Ele é menos indicado como ferramenta de BI para relatórios de negócio detalhados, cenário em que ferramentas como Metabase ou Power BI oferecem recursos mais adequados. Como o Grafana só consulta, a qualidade de um dashboard depende da fonte: índices, retenção e granularidade dos dados continuam sendo responsabilidade de quem os armazena.</p>
+  <div class="note"><b class="h">Fechamento</b>
+    <p>O melhor primeiro projeto com Grafana não precisa ser grande. Uma fonte, um dashboard e uma regra de alerta, tudo versionado, já permitem observar o que diferencia a ferramenta: separação entre tela e armazenamento, um formato único de dados para qualquer fonte e alertas que funcionam com ninguém olhando.</p>
+  </div>
+</section>
+
+<!-- ============ REFERÊNCIAS ============ -->
+<section class="sec refs">
+  <div class="kicker">Capítulo 08</div>
+  <h1 class="t">Referências</h1>
+  <div class="bar"></div>
+  <p>DOCKER. <b>Docker Compose</b>. Docker Docs, 2026. Disponível em: https://docs.docker.com/compose/. Acesso em: 30 nov. 2026.</p>
+  <p>GRAFANA LABS. <b>Alerting</b>. Grafana documentation, 2026. Disponível em: https://grafana.com/docs/grafana/latest/alerting/. Acesso em: 30 nov. 2026.</p>
+  <p>GRAFANA LABS. <b>Alert rule state and health</b>. Grafana documentation, 2026. Disponível em: https://grafana.com/docs/grafana/latest/alerting/fundamentals/alert-rule-evaluation/state-and-health/. Acesso em: 30 nov. 2026.</p>
+  <p>GRAFANA LABS. <b>Annotate visualizations</b>. Grafana documentation, 2026. Disponível em: https://grafana.com/docs/grafana/latest/visualizations/dashboards/build-dashboards/annotate-visualizations/. Acesso em: 30 nov. 2026.</p>
+  <p>GRAFANA LABS. <b>Configure Grafana</b>. Grafana documentation, 2026. Disponível em: https://grafana.com/docs/grafana/latest/setup-grafana/configure-grafana/. Acesso em: 30 nov. 2026.</p>
+  <p>GRAFANA LABS. <b>Configure security</b>. Grafana documentation, 2026. Disponível em: https://grafana.com/docs/grafana/latest/setup-grafana/configure-security/. Acesso em: 30 nov. 2026.</p>
+  <p>GRAFANA LABS. <b>Configure thresholds</b> e <b>Configure value mappings</b>. Grafana documentation, 2026. Disponível em: https://grafana.com/docs/grafana/latest/panels-visualizations/. Acesso em: 30 nov. 2026.</p>
+  <p>GRAFANA LABS. <b>Data source HTTP API</b>. Grafana documentation, 2026. Disponível em: https://grafana.com/docs/grafana/latest/developers/http_api/data_source/. Acesso em: 30 nov. 2026.</p>
+  <p>GRAFANA LABS. <b>Explore</b>. Grafana documentation, 2026. Disponível em: https://grafana.com/docs/grafana/latest/explore/. Acesso em: 30 nov. 2026.</p>
+  <p>GRAFANA LABS. <b>Install Grafana</b> (Debian ou Ubuntu; RHEL ou Fedora; macOS; Windows; Docker). Grafana documentation, 2026. Disponível em: https://grafana.com/docs/grafana/latest/setup-grafana/installation/. Acesso em: 30 nov. 2026.</p>
+  <p>GRAFANA LABS. <b>JSON model</b>. Grafana documentation, 2026. Disponível em: https://grafana.com/docs/grafana/latest/visualizations/dashboards/build-dashboards/view-dashboard-json-model/. Acesso em: 30 nov. 2026.</p>
+  <p>GRAFANA LABS. <b>Observability as code</b>. Grafana documentation, 2026. Disponível em: https://grafana.com/docs/grafana/latest/observability-as-code/. Acesso em: 30 nov. 2026.</p>
+  <p>GRAFANA LABS. <b>PostgreSQL data source</b> e <b>PostgreSQL query editor</b>. Grafana documentation, 2026. Disponível em: https://grafana.com/docs/grafana/latest/datasources/postgres/. Acesso em: 30 nov. 2026.</p>
+  <p>GRAFANA LABS. <b>Provision Grafana</b>. Grafana documentation, 2026. Disponível em: https://grafana.com/docs/grafana/latest/administration/provisioning/. Acesso em: 30 nov. 2026.</p>
+  <p>GRAFANA LABS. <b>Variables</b>. Grafana documentation, 2026. Disponível em: https://grafana.com/docs/grafana/latest/visualizations/dashboards/variables/. Acesso em: 30 nov. 2026.</p>
+  <p>GRAFANA LABS. <b>Webhook notifier</b>. Grafana documentation, 2026. Disponível em: https://grafana.com/docs/grafana/latest/alerting/configure-notifications/manage-contact-points/integrations/webhook-notifier/. Acesso em: 30 nov. 2026.</p>
+  <p>GRAFANA LABS. <b>What's new in Grafana</b>. Grafana documentation, 2026. Disponível em: https://grafana.com/docs/grafana/latest/whatsnew/. Acesso em: 30 nov. 2026.</p>
+  <p>GRAFANA LABS. <b>Grafana, Loki, and Tempo will be relicensed to AGPLv3</b>. Grafana Labs Blog, 20 abr. 2021. Disponível em: https://grafana.com/blog/2021/04/20/grafana-loki-tempo-relicensing-to-agplv3/. Acesso em: 30 nov. 2026.</p>
+  <p>GRAFANA. <b>grafana/grafana</b>: repositório oficial. GitHub, 2026. Disponível em: https://github.com/grafana/grafana. Acesso em: 30 nov. 2026.</p>
+  <p>LEEONIYA. <b>uPlot</b>: a small, fast chart for time series. GitHub, 2026. Disponível em: https://github.com/leeoniya/uPlot. Acesso em: 30 nov. 2026.</p>
+  <p>MOTTA, Nicolas Cardoso. <b>grafana-cervejaria</b>: demonstração do Grafana monitorando uma cervejaria fictícia. GitHub, 2026. Disponível em: https://github.com/nicolassmotta/grafana-cervejaria. Acesso em: 30 nov. 2026.</p>
+  <p>ÖDEGAARD, Torkel. <b>4 years of Grafana</b>. Grafana Labs Blog, 30 jan. 2018. Disponível em: https://grafana.com/blog/2018/01/30/4-years-of-grafana/. Acesso em: 30 nov. 2026.</p>
+  <p>POSTGRESQL GLOBAL DEVELOPMENT GROUP. <b>PostgreSQL Documentation</b>. 2026. Disponível em: https://www.postgresql.org/docs/current/. Acesso em: 30 nov. 2026.</p>
+
+  <h2 style="margin-top:9mm">Nota sobre marcas e exemplos</h2>
+  <p>Grafana, Loki, Tempo e Mimir são marcas da Grafana Labs. PostgreSQL, Docker, Kibana, Metabase, Prometheus e demais nomes citados pertencem a seus respectivos titulares. O logotipo do Grafana usado na capa foi obtido do repositório oficial do projeto, sem alterações, apenas para identificar a tecnologia descrita.</p>
+  <p>A Cervejaria Byte e todos os seus dados são fictícios. As capturas de tela e saídas de terminal foram geradas pelo autor a partir do projeto descrito. Os exemplos são didáticos; antes de usar qualquer trecho em produção, revise segurança, gestão de segredos, backup e observabilidade do próprio Grafana.</p>
+</section>
+
+<script>hljs.highlightAll();</script>
+</body>
+</html>
